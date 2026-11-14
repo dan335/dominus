@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Dominus is a multiplayer browser-based social strategy game built with **Meteor.js** (Meteor 3.5.3 on Node 24). Players conquer castles, form feudal hierarchies (king/lord/vassal), and compete to dominate the map. Army movement and resource gathering are time-based (asynchronous gameplay).
+Dominus is a multiplayer browser-based social strategy game built with **Meteor.js** (Meteor 3.5.5 on Node 24). Players conquer castles, form feudal hierarchies (king/lord/vassal), and compete to dominate the map. Army movement and resource gathering are time-based (asynchronous gameplay).
 
 ## Development Commands
 
@@ -149,7 +149,7 @@ The app runs on Meteor 3, which has no fibers: the server's collection, cursor a
 
 ### Tech Stack
 
-- **Framework**: Meteor.js 3.5.3 (Node 24) with Blaze templating
+- **Framework**: Meteor.js 3.5.5 (Node 24) with Blaze templating
 - **Database**: MongoDB (via Meteor's mongo package)
 - **Queue**: Redis + Bull
 - **CSS**: LESS + Bootstrap 3 (built once into `lib/client/bootstrap/bootstrap-settings.generated.*` by `packages/bootstrap/build-static.js`; run it again after changing the bootstrap settings or variables)
