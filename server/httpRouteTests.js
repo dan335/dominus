@@ -237,6 +237,48 @@ if (Meteor.isServer) {
         }
       });
 
+      await run('canonical host: http and www go to https://dominusgame.net, nothing else moves', async function() {
+        var root = 'https://dominusgame.net';
+        function req(fields) {
+          return _.extend({method: 'GET', url: '/guide?x=1', headers: {host: 'dominusgame.net'}}, fields);
+        }
+        var cfHttp = {host: 'dominusgame.net', 'cf-visitor': '{"scheme":"http"}'};
+        var cfHttps = {host: 'dominusgame.net', 'cf-visitor': '{"scheme":"https"}'};
+
+        equal(CanonicalHost.redirectFor(req({headers: cfHttp}), root), 'https://dominusgame.net/guide?x=1', 'http through Cloudflare, path and query kept');
+        equal(CanonicalHost.redirectFor(req({headers: cfHttps}), root), null, 'https through Cloudflare is served');
+        equal(CanonicalHost.redirectFor(req({headers: {host: 'www.dominusgame.net', 'cf-visitor': '{"scheme":"https"}'}}), root), 'https://dominusgame.net/guide?x=1', 'www');
+        equal(CanonicalHost.redirectFor(req({headers: {host: 'WWW.dominusgame.net:443'}}), root), 'https://dominusgame.net/guide?x=1', 'www, any case, with a port');
+        equal(CanonicalHost.redirectFor(req({headers: {host: 'dominusgame.net', 'x-forwarded-proto': 'http'}}), root), null, 'X-Forwarded-Proto alone is not trusted');
+        equal(CanonicalHost.redirectFor(req({headers: {host: '10.0.0.5'}}), root), null, 'no Cloudflare header: health checks, the soak, tests');
+        equal(CanonicalHost.redirectFor(req({headers: {host: 'dominusgame.net', 'cf-visitor': 'not json'}}), root), null, 'a bad CF-Visitor is ignored');
+        equal(CanonicalHost.redirectFor(req({method: 'POST', headers: cfHttp}), root), null, 'only GET and HEAD');
+        equal(CanonicalHost.redirectFor(req({method: 'HEAD', headers: cfHttp}), root), 'https://dominusgame.net/guide?x=1', 'HEAD');
+        equal(CanonicalHost.redirectFor(req({url: '//evil.example/x', headers: cfHttp}), root), 'https://dominusgame.net//evil.example/x', 'a path that looks like a host stays on this site');
+        equal(CanonicalHost.redirectFor(req({headers: cfHttp}), 'http://localhost:3000'), null, 'off when ROOT_URL is not https');
+        equal(CanonicalHost.redirectFor(req({headers: cfHttp}), undefined), null, 'off without ROOT_URL');
+
+        // the middleware itself, with an https ROOT_URL
+        var rootWas = process.env.ROOT_URL;
+        process.env.ROOT_URL = root;
+        try {
+          var sent = fakeResponse();
+          var headers = null;
+          sent.writeHead = function(status, h) { sent.status = status; headers = h; };
+          var passed = false;
+          CanonicalHost.middleware(req({headers: cfHttp}), sent, function() { passed = true; });
+          equal(sent.status, 301, 'the middleware redirects');
+          equal(headers.Location, 'https://dominusgame.net/guide?x=1', 'to the canonical url');
+          assert(sent.ended && !passed, 'and ends the response');
+
+          passed = false;
+          CanonicalHost.middleware(req({headers: cfHttps}), fakeResponse(), function() { passed = true; });
+          assert(passed, 'https is passed on');
+        } finally {
+          process.env.ROOT_URL = rootWas;
+        }
+      });
+
       await run('anything else falls through to the app', async function() {
         await dTest.eachAsync(['/robots.txtx', '/sitemap-nothing.xml', '/llms.txt.bak', '/astroepatreon/x'], async function(path) {
           var res = await request('GET', path);

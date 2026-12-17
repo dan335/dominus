@@ -285,6 +285,12 @@ Template.mapCanvas.onCreated(function() {
     }
 
     Countries.find().forEach(function(country) {
+      // a country has no image until the map baker has drawn it (the two
+      // images are baked by separate jobs)
+      let bake = sp_show_coords ? country.imageWithCoords : country.image;
+      if (!bake) {
+        return;
+      }
 
       // image url
       let url = '';
@@ -296,18 +302,9 @@ Template.mapCanvas.onCreated(function() {
         url += '/hexBakes/';
       }
 
-      if (sp_show_coords) {
-        url += country.imageWithCoords.filename;
-      } else {
-        url += country.image.filename;
-      }
-
+      url += bake.filename;
       url += '.jpg?';
-      if (sp_show_coords) {
-        url += new Date(country.imageWithCoords.created_at).getTime();
-      } else {
-        url += new Date(country.image.created_at).getTime();
-      }
+      url += new Date(bake.created_at).getTime();
 
       let image = new Image();
       image.onload = function() {

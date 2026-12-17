@@ -2,7 +2,7 @@ Template.center_on_button.events({
 	'click .select_button': function(event, template) {
 		check(template.data, {
 			selected_type: String,
-			selected_id: String,
+			selected_id: Match.Maybe(String), // a hex has no id
 			x: validNumber,
 			y: validNumber
 		});
@@ -14,7 +14,7 @@ Template.center_on_button.events({
 		event.preventDefault();
 		check(template.data, {
 			selected_type: String,
-			selected_id: String,
+			selected_id: Match.Maybe(String), // a hex has no id
 			x: validNumber,
 			y: validNumber
 		});

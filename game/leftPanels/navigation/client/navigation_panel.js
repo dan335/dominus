@@ -167,7 +167,8 @@ Template.navigation_panel.destroyed = function() {
 
 
 decrease_hex_scale = function() {
-	var hex_scale = Session.get('hexScale');
+	// hexScale is unset until the map has loaded
+	var hex_scale = Session.get('hexScale') || 1;
 	hex_scale -= 0.1
 	if (hex_scale < s.hex_scale_min) {
 		hex_scale = s.hex_scale_min
@@ -176,7 +177,8 @@ decrease_hex_scale = function() {
 }
 
 increase_hex_scale = function() {
-	var hex_scale = Session.get('hexScale');
+	// hexScale is unset until the map has loaded
+	var hex_scale = Session.get('hexScale') || 1;
 	hex_scale += 0.1
 	if (hex_scale > s.hex_scale_max) {
 		hex_scale = s.hex_scale_max

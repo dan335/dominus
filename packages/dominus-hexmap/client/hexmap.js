@@ -71,7 +71,10 @@ Template.hexmap.events({
       let distance = Template.instance().moveHexDistance.get();
       if (distance <= _s.armies.maxMoveHexDistance) {
         var coord = dHexmap.getCoordinatesFromEvent(event);
-        Mapmaker.mapClick(coord.x, coord.y);
+        // no coordinates until the map has a position and scale
+        if (coord) {
+          Mapmaker.mapClick(coord.x, coord.y);
+        }
       }
 		}
 	},
@@ -134,9 +137,14 @@ Template.hexmap.onCreated(function() {
             SimpleRouter.go('/game/'+Session.get('gameId')+'/castle/'+player.x+'/'+player.y+'/'+player.castle_id);
   					dHexmap.centerOnHex(player.x, player.y);
           } else {
+            // the url may have no coordinates (/game/:id/join)
             let x = parseInt(pathArray[4]);
             let y = parseInt(pathArray[5]);
-            dHexmap.centerOnHex(x, y);
+            if (dFunc.isInt(x) && dFunc.isInt(y)) {
+              dHexmap.centerOnHex(x, y);
+            } else {
+              dHexmap.centerOnHex(player.x, player.y);
+            }
           }
 				}
 			}

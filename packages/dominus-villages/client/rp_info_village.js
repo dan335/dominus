@@ -14,14 +14,14 @@ Template.rp_info_village.helpers({
 
 	resourcesTypePerInterval: function() {
 		var village = Template.parentData(1)
-		if (village) {
+		if (village && village.income) {
 			return round_number(village.income[this]);
 		}
 	},
 
 	incomeTypeGreaterThanZero: function() {
 		var village = Template.parentData(1)
-		if (village) {
+		if (village && village.income) {
 			if (village.income[this] > 0) {
 				return true
 			}

@@ -87,9 +87,9 @@ Template.rp_info_hex.created = function() {
 			var castle = Castles.findOne({x: selected.x, y: selected.y}, {fields:{_id:1}});
 			var village = Villages.findOne({x: selected.x, y: selected.y}, {fields:{_id:1}});
 			if (castle) {
-				dInit.select('castle', this.x, this.y, castle._id);
+				dInit.select('castle', selected.x, selected.y, castle._id);
 			} else if (village) {
-				dInit.select('village', this.x, this.y, village._id);
+				dInit.select('village', selected.x, selected.y, village._id);
 			}
 		}
 	});

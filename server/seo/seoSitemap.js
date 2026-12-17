@@ -80,18 +80,23 @@ var builders = {
     // Only players with at least one finished game - that is all /profile has
     // anything to render for.
     //
-    // Dedup in Mongo rather than in JS: a player has one doc per game, so
+    // Group in Mongo rather than in JS: a player has one doc per game, so
     // streaming every one of them back just to throw away duplicates would
     // scale with games-times-players.
-    var userIds = await Players.rawCollection().distinct('userId', { gameIsOver: true });
+    //
+    // Past the cap, keep the players with the most finished games: their
+    // profiles have the most on them.  (The cap used to keep the first ids in
+    // alphabetical order, an arbitrary 5,000 of 19,000.)
+    var players = await Players.rawCollection().aggregate([
+      { $match: { gameIsOver: true, userId: { $type: 'string' } } },
+      { $group: { _id: '$userId', games: { $sum: 1 } } },
+      { $sort: { games: -1, _id: 1 } },
+      { $limit: MAX_PLAYERS }
+    ], { allowDiskUse: true }).toArray();
 
-    var urls = userIds.slice(0, MAX_PLAYERS).filter(Boolean).map(function(userId) {
-      return { loc: '/profile/' + userId, freq: 'monthly', pri: '0.3' };
+    var urls = players.map(function(player) {
+      return { loc: '/profile/' + player._id, freq: 'monthly', pri: '0.3' };
     });
-
-    if (userIds.length > MAX_PLAYERS) {
-      console.log('[seo] sitemap-players capped at ' + MAX_PLAYERS + ' of ' + userIds.length + ' players');
-    }
 
     return urlset(urls);
   }
