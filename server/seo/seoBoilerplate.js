@@ -26,8 +26,8 @@
 // Deliberately a constant string with no dependency on SEO.* - if the SEO
 // modules are what broke, this still has to work.
 var FALLBACK_HEAD = [
-  '<title>Dominus - A free multiplayer social strategy game.</title>',
-  '<meta name="description" content="Grow in power by conquering castles. Gain vassals until you can overthrow your lord and climb the tree to become the Dominus.">',
+  '<title>Dominus - Free Browser Strategy Game of Castles and Vassals</title>',
+  '<meta name="description" content="Take castles, make their owners your vassals and climb the feudal tree until the whole game answers to you. Free, in your browser, a few minutes a day.">',
   '<meta id="viewport" name="viewport" content="width=850 user-scalable=no">'
 ].join('\n');
 

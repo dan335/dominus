@@ -73,9 +73,8 @@ SEO.robotsTxt = function() {
   DISALLOW.forEach(function(path) { lines.push('Disallow: ' + path); });
   lines.push('Allow: /');
   lines.push('');
-  lines.push('# AI and LLM crawlers are welcome. Dominus is free to play and');
-  lines.push('# discovery is the whole problem, so being cited by an assistant');
-  lines.push('# is a feature, not a leak.');
+  lines.push('# AI crawlers get the same access as everyone else. The game is');
+  lines.push('# free, and the public pages are there to be read.');
   AI_AGENTS.forEach(function(agent) { lines.push('User-agent: ' + agent); });
   DISALLOW.forEach(function(path) { lines.push('Disallow: ' + path); });
   lines.push('Allow: /');

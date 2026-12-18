@@ -49,7 +49,7 @@ Meteor.methods({
 		await Queues.addAsyncOrLog('record_market_history', {gameId:gameId, quantity:quantity}, {attempts:10, backoff:{type:'fixed', delay:3000}, delay:0, timeout:1000*60*5}, false);
 
 		// save how much tax was collected
-		// tax is later distributed to castles
+		// spendTaxes.js later spends it buying resources, to hold prices up
 		var sellCost = await dMarket.total_of_sellAsync(gameId, type, quantity);
 		var tax = parseFloat(cost - sellCost);
 		await Games.updateAsync(gameId, {$inc: {taxesCollected:tax}});

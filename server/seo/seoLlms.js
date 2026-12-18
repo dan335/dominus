@@ -8,57 +8,67 @@
 SEO.llmsIndex = function() {
   var o = SEO.ORIGIN;
 
-  return [
+  // The facts are what an assistant is most likely to quote, so each one has
+  // to be checkable in the code or the settings.  The {{placeholders}} are
+  // filled from the game's settings by SEO.interp().
+  return SEO.interp([
     '# Dominus',
     '',
-    '> Dominus is a free, browser based multiplayer social strategy game. Players build villages',
-    '> and armies, conquer each other\'s castles to gain vassals, and climb a feudal tree to become',
-    '> the Dominus. It is a slow game: army movement and resource gathering happen over hours, so a',
-    '> player only needs a few minutes a day.',
+    '> Dominus is a free multiplayer strategy game that runs in a web browser. Players take each',
+    '> other\'s castles to make vassals, and whoever ends up with everyone else beneath them in the',
+    '> feudal tree wins. It is slow on purpose: an army can take hours to reach its target, so a few',
+    '> minutes a day is enough to play.',
     '',
-    'Dominus has been in development since March 2014 by Daniel Phillips, based in Seattle,',
-    'Washington. It runs entirely in a web browser, is free to play, and is funded by optional',
-    'cosmetic upgrades that have no effect on gameplay; 25% of money spent on upgrades goes to the',
-    'winner of the game. Games last from one day to a month. When someone wins, the game ends and',
-    'everyone starts fresh. The map grows as more players join, so any number of people can play in',
-    'a single game. The source code is public on GitHub.',
+    '## Facts',
+    '',
+    '- Genre: multiplayer social strategy. Feudal conquest on a hex map, with a lot of diplomacy in chat.',
+    '- Platform: any web browser, nothing to install. The map is laid out for desktop and laptop screens.',
+    '- Price: free to play. An optional pro account removes ads, opens pro-only games and adds conveniences (more map markers, seeing when other players were last active). The store also sells cosmetic castle designs. Nothing for sale affects combat, income or army speed.',
+    '- Time needed: a few minutes, a few times a day.',
+    '- Game length: until someone wins. A regular game usually takes about a week and nearly all finish within two. Speed games take a few days; crazy fast games are usually over in a day.',
+    '- Joining: you can join a running game until someone becomes the Dominus; then sign-ups close and the next game opens. The map grows as people join. Some games set a player limit.',
+    '- How you win: become the Dominus, meaning every other player is your vassal or a vassal of one of your vassals, then hold it for {{dominusHours}} hours.',
+    '- After a game: final standings are kept on the results page and player rankings update.',
+    '- Made by: Daniel Phillips, with a few outside contributors. Started March 23, 2014; first public game June 7, 2014; still being updated.',
+    '- Influences: Barren Realms Elite (a BBS door game) and Settlers of Catan. Similar in pace to Neptune\'s Pride.',
+    '- Source code: public on GitHub.',
     '',
     '## Play',
     '',
-    '- [Open and upcoming games](' + o + '/games): Games starting soon and games in progress. Free to join.',
-    '- [How to play](' + o + '/guide): Full beginner guide covering villages, armies, castles, battles, the market, vassals and winning conditions.',
-    '- [Create an account](' + o + '/createaccount): Free account, no payment required.',
+    '- [Open games](' + o + '/games): Games about to start and games in progress. Free to join.',
+    '- [How to play](' + o + '/guide): The full beginner\'s guide: villages, resources, the market, armies, battles, capitals, vassals and winning, with the current numbers.',
+    '- [Create an account](' + o + '/createaccount): Free, no payment details needed.',
     '',
     '## Reference',
     '',
-    '- [Past game results](' + o + '/results): Winners and final standings from completed games.',
-    '- [Player rankings](' + o + '/rankings): Overall rankings for regular and pro games.',
-    '- [Press kit](' + o + '/presskit): Fact sheet, history, features, logos and screenshots.',
-    '- [Full site content](' + o + '/llms-full.txt): Every public page as one markdown document.',
+    '- [Game results](' + o + '/results): Every finished game, with the winner and final standings.',
+    '- [Player rankings](' + o + '/rankings): Top players across all finished games, regular and pro ranked separately.',
+    '- [Press kit](' + o + '/presskit): Facts, history, logos and screenshots.',
+    '- [Full site content](' + o + '/llms-full.txt): Every public page, including the guide and common questions, as one markdown file.',
     '',
     '## Community',
     '',
-    '- [Subreddit](https://www.reddit.com/r/dominusgame/): Discussion and a player-maintained wiki.',
-    '- [Discord](https://discord.gg/b59g5pE): Live chat with other players.',
-    '- [Source code on GitHub](https://github.com/dan335/dominus): The game is open source.',
+    '- [Subreddit](https://www.reddit.com/r/dominusgame/): Discussion and a wiki.',
+    '- [Discord](https://discord.gg/b59g5pE): Chat with other players.',
+    '- [GitHub](https://github.com/dan335/dominus): The source code.',
     '',
     '## Optional',
     '',
     '- [Privacy policy](' + o + '/privacy)',
     '- [Terms of service](' + o + '/terms)',
     ''
-  ].join('\n');
+  ].join('\n'));
 };
 
 
 SEO.llmsFull = function() {
   var out = [
-    '# Dominus - Full Site Content',
+    '# Dominus: Full Site Content',
     '',
     'Source: ' + SEO.ORIGIN,
     '',
-    'Dominus is a free multiplayer browser strategy game. This document contains the full text of',
-    'every public page on the site.',
+    'The text of every public page on the Dominus site, in one file. Dominus is a free multiplayer',
+    'strategy game that runs in a web browser. A shorter summary is at ' + SEO.ORIGIN + '/llms.txt.',
     ''
   ];
 
@@ -73,6 +83,7 @@ SEO.llmsFull = function() {
     if (content.md) out.push(SEO.interp(content.md), '');
 
     (content.sections || []).forEach(function(section) {
+      // the page's h4s sit under these h3s
       out.push('### ' + section.title, '');
       out.push(SEO.interp(section.md), '');
     });

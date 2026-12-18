@@ -12,22 +12,9 @@
             <img src="/landing/landingScreenshot.jpg" class="screenshot" alt="A Dominus game map showing hex terrain, castles, villages and marching armies">
           </div>
           <div class="col-xs-12 col-sm-5">
-            <h1 style="margin-bottom:4px;">
-              Dominus
-            </h1>
-            <p style="font-size:170%;font-weight:100;">
-              A free multiplayer social strategy game.
-            </p>
-            <p style="font-size:120%;">
-              Grow in power by conquering castles.
-              Gain vassals until you can overthrow your lord and climb the tree to become the Dominus.
-            </p>
-            <p style="font-size:120%;">
-              Dominus is a slow strategy game.
-              Army movement and resource gathering happen slowly over time.
-              Login, give your armies their orders then check back in a few hours.
-              Chat with other players to form alliances and conquer larger enemies.
-            </p>
+            <h1 style="margin-bottom:4px;">{{h1}}</h1>
+            <p style="font-size:170%;font-weight:100;">{{lead}}</p>
+            <div class="landingIntro">{{{intro}}}</div>
             <br>
             <a href="/games" class="btn btn-primary btn-lg" id="joinAGameButton">View Games</a>
             &nbsp;
@@ -36,6 +23,21 @@
           </div>
         </div>
       </div>
+    </div>
+
+    <div class="container" id="landingMore">
+      {{#each sections}}
+        <section id="{{id}}">
+          <h2>{{title}}</h2>
+          {{{html}}}
+        </section>
+      {{/each}}
+
+      <p class="landingMoreCta">
+        <a href="/games" class="btn btn-primary btn-lg">See Open Games</a>
+        &nbsp;
+        <a href="/guide" class="btn btn-default btn-lg">Read the Guide</a>
+      </p>
     </div>
 
     {{> landingFooter}}
