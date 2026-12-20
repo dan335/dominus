@@ -1,5 +1,8 @@
 const sgMail = require('@sendgrid/mail');
-sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+// @sendgrid/mail 8 warns when the key doesn't start with SG., so only set one we have
+if (process.env.SENDGRID_API_KEY) {
+  sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+}
 
 
 Meteor.methods({
