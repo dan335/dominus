@@ -5,7 +5,10 @@ Mapbaker = {
   fs: Npm.require('fs'),
   imageSavePath: 'hexes/',
   hexImagePath: process.cwd() + '/../web.browser/app/game_images/',
-  svgexport: require('svgexport'),
+  // resvg draws the SVG (it loads the hex images from their file paths,
+  // which sharp's librsvg refuses), sharp writes the JPG
+  resvg: require('@resvg/resvg-js'),
+  sharp: require('sharp'),
   fetch: fetch,
   knox: (process.env.S3ACCESSKEYID && process.env.S3SECRETACCESSKEY) || process.env.NODE_ENV !== 'development' ? Knox.createClient({
     key: process.env.S3ACCESSKEYID,
@@ -365,28 +368,31 @@ Mapbaker.createSvg = function(hex, x, y, withCoords) {
 
 
 
+// The coordinates' text has no font-family. phantomjs drew it in WebKit's
+// default, Times, which fontconfig gave as DejaVu Serif; the font ships with
+// the package so a bake looks the same on every machine.
+Mapbaker.fontFile = function() {
+  return Assets.absoluteFilePath('fonts/DejaVuSerif.ttf');
+};
+
+// outFileType is 'jpg' and quality like '90%'. Resolves with outFile, or
+// false (and logs) when the SVG can't be read or drawn or nothing is written.
 Mapbaker.createJpgImage = async function(inFile, outFile, outFileType, quality) {
-  var self = this;
-  return await new Promise(function(resolve) {
-    Mapbaker.svgexport.render([{
-      'input': inFile,
-      'output': outFile+' '+outFileType+' '+quality
-    }], function(error, result) {
-      if (error) {
-        console.error('error creating jpg image');
-        console.error(error);
-        resolve(false);
-      } else {
-        if (Mapbaker.fs.existsSync(outFile)) {
-          Mapbaker.fs.chmod(outFile, 0755, () => {
-            resolve(outFile);
-          });
-        } else {
-          resolve(false);
-        }
-      }
+  try {
+    const svg = await Mapbaker.fs.promises.readFile(inFile);
+    // renderAsync and sharp both work off the main thread
+    const image = await Mapbaker.resvg.renderAsync(svg, {
+      font: {loadSystemFonts: false, fontFiles: [Mapbaker.fontFile()], defaultFontFamily: 'DejaVu Serif'}
     });
-  });
+    await Mapbaker.sharp(image.asPng()).jpeg({quality: parseInt(quality, 10) || 90}).toFile(outFile);
+  } catch (error) {
+    console.error('error creating jpg image', inFile);
+    console.error(error);
+    return false;
+  }
+  if (!Mapbaker.fs.existsSync(outFile)) return false;
+  await Mapbaker.fs.promises.chmod(outFile, 0o755);
+  return outFile;
 };
 
 

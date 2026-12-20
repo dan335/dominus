@@ -5,10 +5,10 @@
 // recorded rather than run (dTest.recordJobs). The tests describe what the
 // jobs do today.
 //
-// bakeCountry runs with Mapbaker.createJpgImage replaced (it needs a headless
-// browser) and Mapbaker.uploadToS3 replaced, so nothing reaches S3 even if
-// the settings say to serve bakes from it. The tests of those helpers replace
-// S3 (Mapbaker.knox), svgexport and fetch (Mapbaker.fetch).
+// bakeCountry runs with Mapbaker.createJpgImage replaced and
+// Mapbaker.uploadToS3 replaced, so nothing reaches S3 even if the settings
+// say to serve bakes from it. The tests of those helpers replace S3
+// (Mapbaker.knox) and fetch (Mapbaker.fetch); createJpgImage draws for real.
 //
 // They run as part of runAllTests (server/lib/testRunner.js), so the
 // same rule applies: only against a local development database.
@@ -25,8 +25,8 @@ if (Meteor.isServer) {
       var equal = t.equal;
       var runJob = dTest.runJob;
 
-      // --- the mapbaker's S3, JPG and image check helpers, with S3, the
-      // headless browser and the network replaced ---
+      // --- the mapbaker's S3, JPG and image check helpers, with S3 and the
+      // network replaced ---
 
       var replaced = [];
       var replace = function(obj, key, value) {
@@ -116,31 +116,43 @@ if (Meteor.isServer) {
         }
       });
 
-      await run('createJpgImage: the JPG when svgexport makes it, false when it fails or makes nothing', async function() {
+      await run('createJpgImage: draws the SVG, its hex images and its text into a JPG, and gives false for an SVG it can\'t draw', async function() {
         var out = tempFile('');
         fs.unlinkSync(out);
-        var renders = [];
+        var svgFile = function(body) {
+          var file = path.join(os.tmpdir(), 'dominus-map-test-' + Random.id(6) + '.svg');
+          fs.writeFileSync(file, '<svg width="200" height="100" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink= "http://www.w3.org/1999/xlink"><rect width="200" height="100" fill="#fff" />' + body + '</svg>');
+          return file;
+        };
+        // a hex image the way bakeCountry links it, by its file path
+        var withImage = svgFile('<image x="0" y="0" width="200" height="100" xlink:href="' + Mapbaker.hexImagePath + 'hex_grain_01.png" />');
+        // text without a font-family, as the coordinates are drawn
+        var withText = svgFile('<text x="10" y="90" fill="#000" style="font-size:90px;">0,0</text>');
+        var notSvg = tempFile('not an svg');
         try {
-          var errors = quietErrors();
-          replace(Mapbaker, 'svgexport', {render: function(list, callback) {
-            renders.push(list);
-            var output = list[0].output;
-            setTimeout(function() {
-              if (/fail/.test(list[0].input)) return callback(new Error('phantomjs died'));
-              if (!/nothing/.test(list[0].input)) fs.writeFileSync(output.split(' ')[0], 'jpg');
-              callback(null);
-            }, 5);
-          }});
-          equal(await Mapbaker.createJpgImage('in.svg', out, 'jpg', '90%'), out, 'the JPG');
-          equal(renders[0][0].output, out + ' jpg 90%', 'with its type and quality');
-          equal((fs.statSync(out).mode & 0o777).toString(8), '755', 'readable by all');
+          equal(await Mapbaker.createJpgImage(withImage, out, 'jpg', '90%'), out, 'the JPG');
+          var meta = await Mapbaker.sharp(out).metadata();
+          equal(meta.format + ' ' + meta.width + 'x' + meta.height, 'jpeg 200x100', 'a JPG the size of the SVG');
+          var stats = await Mapbaker.sharp(out).stats();
+          assert(stats.channels[0].mean < 200, 'the hex image is drawn over the white background (red mean ' + Math.round(stats.channels[0].mean) + ')');
+          var mode = (fs.statSync(out).mode & 0o777).toString(8);
           fs.unlinkSync(out);
-          equal(await Mapbaker.createJpgImage('fail.svg', out, 'jpg', '90%'), false, 'svgexport fails');
-          equal(await Mapbaker.createJpgImage('nothing.svg', out, 'jpg', '90%'), false, 'no file made');
-          equal(errors.length, 2, 'the failure logged');
+
+          equal(await Mapbaker.createJpgImage(withText, out, 'jpg', '90%'), out, 'a JPG with text');
+          stats = await Mapbaker.sharp(out).stats();
+          assert(stats.channels[0].min < 60, 'the text is drawn, so the bundled font loaded (darkest red ' + stats.channels[0].min + ')');
+          fs.unlinkSync(out);
+
+          var errors = quietErrors();
+          equal(await Mapbaker.createJpgImage(notSvg, out, 'jpg', '90%'), false, 'a file that isn\'t an SVG');
+          equal(await Mapbaker.createJpgImage(notSvg + '.missing', out, 'jpg', '90%'), false, 'a missing SVG');
+          equal(fs.existsSync(out), false, 'neither writes a JPG');
+          assert(errors.length >= 2, 'each failure logged');
+          // last, since it fails on Windows, which has no Unix file modes
+          equal(mode, '755', 'readable by all');
         } finally {
           putBack();
-          if (fs.existsSync(out)) fs.unlinkSync(out);
+          _.each([out, withImage, withText, notSvg], function(file) { if (fs.existsSync(file)) fs.unlinkSync(file); });
         }
       });
 
