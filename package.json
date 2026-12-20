@@ -5,12 +5,13 @@
   "main": "index.js",
   "dependencies": {
     "@babel/runtime": "^7.29.20",
+    "@resvg/resvg-js": "^2.6.2",
     "@sendgrid/mail": "^8.1.6",
     "core-js": "^2.6.12",
     "d3": "^3.5.17",
     "jquery": "^2.2.4",
     "moment": "^2.31.0",
-    "svgexport": "^0.3.2"
+    "sharp": "^0.35.6"
   },
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"

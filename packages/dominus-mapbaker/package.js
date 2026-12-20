@@ -21,6 +21,9 @@ Package.onUse(function(api) {
   api.addFiles([
     'mapbaker.js',
   ], 'server');
+  api.addAssets([
+    'fonts/DejaVuSerif.ttf',
+  ], 'server');
   api.export('Mapbaker', 'server');
 });
 
@@ -32,11 +35,3 @@ Package.onTest(function(api) {
   api.addFiles('mapbaker-tests.js', 'server');
 });
 
-// Npm.depends({
-//   svgexport: 'https://github.com/dan335/svgexport/tarball/4b36e13013b9e6d095137d92a2b8c6a0413985ef'
-// });
-
-// Npm.depends({
-//   //svgexport: 'https://github.com/dan335/svgexport/tarball/2b95cfe36f9e7b22bbf6c4fdac5e80a3753fb789'
-//   svgexport: '0.3.0'
-// });
