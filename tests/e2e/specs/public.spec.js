@@ -8,16 +8,16 @@ test.afterAll(() => { server('dTest.e2e.reset()'); });
 // each page's own <title> (served by the server, server/seo) and something
 // only that page draws
 const PAGES = [
-  ['/', 'Dominus - Free Multiplayer Browser Strategy Game', '#joinAGameButton'],
-  ['/games', 'Join a Game - Open & Upcoming Games | Dominus', '.landingGameContainer >> text=E2E listed'],
-  ['/results', 'Past Game Results | Dominus', 'text=Results from Past Games'],
+  ['/', 'Dominus - Free Browser Strategy Game of Castles and Vassals', '#joinAGameButton'],
+  ['/games', 'Open Games: Join a Game of Dominus', '.landingGameContainer >> text=E2E listed'],
+  ['/results', 'Game Results and Past Winners | Dominus', 'text=Results from Past Games'],
   ['/oldresults', 'Archived Game Results | Dominus', 'text=Rankings from Old Games'],
   ['/rankings', 'Player Rankings | Dominus', '#landingRankings'],
-  ['/guide', 'How to Play Dominus - Beginner’s Guide', '#guideContainer'],
+  ['/guide', 'How to Play Dominus: A Beginner’s Guide', '#guideContainer'],
   ['/store', 'Store | Dominus', 'text=Upgrade your game.'],
   ['/privacy', 'Privacy Policy | Dominus', '#privacyContent'],
   ['/terms', 'Terms of Service | Dominus', '#termsContent'],
-  ['/presskit', 'Dominus Press Kit - Fact Sheet, Logos & Screenshots', '#presskit'],
+  ['/presskit', 'Dominus Press Kit: Facts, Logos and Screenshots', '#presskit'],
   ['/signin', 'Sign In | Dominus', '#s-submitButton'],
   ['/createaccount', 'Create a Free Account | Dominus', '#ca-submitButton']
 ];
@@ -63,6 +63,6 @@ test('robots.txt, llms.txt and the sitemaps answer the way they do on a developm
 
 test('the server sends each page its title and description before any script runs', async ({ request }) => {
   const html = await (await request.get('/games')).text();
-  expect(html).toContain('<title>Join a Game - Open &amp; Upcoming Games | Dominus</title>');
+  expect(html).toContain('<title>Open Games: Join a Game of Dominus</title>');
   expect(html).toMatch(/<meta name="description" content="[^"]+">/);
 });
