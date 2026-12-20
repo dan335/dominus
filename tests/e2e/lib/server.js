@@ -26,7 +26,9 @@ function server(code) {
   })()`;
   const args = ['shell'];
   if (process.getuid && process.getuid() === 0) args.push('--allow-superuser');
-  const out = spawnSync('meteor', args, {cwd: appDir, input: script + '\n', encoding: 'utf8', timeout: 120000});
+  // On Windows meteor is a .bat, which Node runs only through a shell.
+  const out = spawnSync('meteor', args, {cwd: appDir, input: script + '\n', encoding: 'utf8', timeout: 120000,
+    shell: process.platform === 'win32'});
   const text = (out.stdout || '') + (out.stderr || '');
   const line = text.split('\n').reverse().find((l) => /^"\{.*\}"\s*$/.test(l));
   if (!line) throw new Error('no result from meteor shell for ' + code + ':\n' + text.slice(-2000));

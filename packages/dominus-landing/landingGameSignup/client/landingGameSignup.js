@@ -65,6 +65,8 @@ Template.landingGameSignup.events({
       if (error) {
         $(alert).show();
         $(alert).html(error.error);
+      } else if (typeof dTrack === 'function') {
+        dTrack('game-signup');
       }
       $(button).attr('disabled', false);
       $(button).html(buttonText);

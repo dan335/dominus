@@ -1,0 +1,34 @@
+{
+  "events": {
+    "signup": {
+      "label": "Created an account",
+      "meaning": "The create account form succeeded (client/analytics.js).",
+      "group": "Account",
+      "rank": "key",
+      "sentence": "Created an account"
+    },
+    "login": {
+      "label": "Signed in",
+      "meaning": "A sign in by password, Google or Facebook. Not sent for a resumed session or for the sign in that comes with a new account.",
+      "group": "Account",
+      "sentence": "Signed in with {method}",
+      "props": {
+        "method": { "label": "How", "values": { "password": "a password", "google": "Google", "facebook": "Facebook" } }
+      }
+    },
+    "game-signup": {
+      "label": "Signed up for a game",
+      "meaning": "Put their name down for a game that has not started yet.",
+      "group": "Games",
+      "rank": "key",
+      "sentence": "Signed up for an upcoming game"
+    },
+    "game-joined": {
+      "label": "Joined a game",
+      "meaning": "Joined a game that is already running and got a castle.",
+      "group": "Games",
+      "rank": "key",
+      "sentence": "Joined a running game"
+    }
+  }
+}

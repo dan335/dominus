@@ -47,6 +47,7 @@ npx playwright show-trace ../../.test-results/e2e/output/<test>/trace.zip
 | `admin.spec.js` | An admin creates and removes a game, and pauses and unpauses the job queue. A non-admin gets neither the panel nor the methods. |
 | `map.spec.js` | Zoom, pan with the buttons, the arrow keys and the mouse, and go to a hex by its coordinates. **Known bug:** going to a castle's coordinates puts `undefined` in the URL. |
 | `store.spec.js` | The store marks what you own. A castle image you own can be put on your castle (PR #71). |
+| `analytics.spec.js` | The events sent to the track dashboard (`client/analytics.js`), recorded by a stub `window.pa`: signup alone for a new account, login for a sign in, nothing for a resumed session or a refused form, game-signup and game-joined. |
 
 A test named "known bug" describes what the code does today. Fixing the bug means changing that test on purpose, as with the server suites.
 
