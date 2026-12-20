@@ -194,12 +194,10 @@ if (Meteor.isServer) {
     // A 'game' method waits for server/methodGate.js to look up the caller's
     // player first. The audit still covers it as before: the gate's own checks
     // of the ids it looks up count, and an argument nobody checks is refused.
-    // On Meteor 3 audit-argument-checks looks when the method returns its
-    // promise, at its first await, so an argument checked only after that
-    // doesn't count (2.16 ran an async function to its end in the caller's
-    // fiber, and it did). server/lib/asyncArgumentChecks.js waits for the
-    // method when the audit fails, so a check that fails, or an error thrown
-    // before every argument is checked, still reaches the client as itself.
+    // Since Meteor 3.5.7 (check 1.5.0_1) audit-argument-checks waits for an
+    // async method's promise, so an argument checked after an await counts,
+    // and a check that fails, or an error thrown before every argument is
+    // checked, reaches the client as itself.
     await run('argument checks: a game method behind the method gate is audited as before, and keeps its user and write fence', async function() {
       var user = await t.createTestUser({});
       var gameId = 'argcheck_gate_' + Random.id(6);
@@ -263,9 +261,8 @@ if (Meteor.isServer) {
         out = await call('argumentCheckTestsGateAsync', gameId, 'x');
         equal(JSON.stringify(out.result), JSON.stringify([user._id, user._id, true, true]), 'an async method keeps its user, write fence and invocation after an await');
 
-        out = await call('argumentCheckTestsGateLateCheck', gameId, 'x');
-        equal(out.error && out.error.error, 500, 'an argument checked only after an await doesn\'t count: refused as a server error');
-        equal(ran.late, 1, 'once the method has run, as an unchecked one is');
+        equal((await call('argumentCheckTestsGateLateCheck', gameId, 'x')).result, 'ran', 'an argument checked after an await counts');
+        equal(ran.late, 1, 'and the method ran once');
 
         equal((await call('argumentCheckTestsGateAsyncRefuses', gameId, 'x', 'y')).result, 'ran', 'an async method that checks before its first await runs');
         out = await call('argumentCheckTestsGateAsyncRefuses', gameId, 5, 'y');

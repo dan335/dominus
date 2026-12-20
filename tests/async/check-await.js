@@ -43,9 +43,9 @@
 // collection, and a find()'s fetch, forEach, map and count.
 //
 // Outside client files it flags a method or publication argument that an
-// async handler check()s only after its first await or throw: Meteor 3's
-// audit-argument-checks looks when the handler returns, which is then, and
-// fails the call with a 500 (see server/lib/asyncArgumentChecks.js).
+// async handler check()s only after its first await or throw, so the handler
+// acts on an argument nobody has checked yet. (Before Meteor 3.5.7 the audit
+// looked when the handler returned, and such a call failed with a 500.)
 //
 // knox's S3 calls are not on the list: they take a callback and return a
 // request, not a promise.

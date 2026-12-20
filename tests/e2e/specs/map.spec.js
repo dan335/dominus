@@ -85,15 +85,11 @@ test('typing a hex\'s coordinates goes there and selects what is on it', async (
   await expect(theirs).toBeVisible();
 });
 
-// Known bug (Oct 2026): selecting a hex that has a castle or village on it
-// switches to the building with dInit.select(type, this.x, this.y, id) in an
-// autorun (game/rightPanels/client/rp_info_hex.js), where this is the
-// Computation, so the URL gets undefined coordinates. The panel still shows
-// the castle, but reloading that URL throws in the map's centring autorun and
-// leaves the castle off screen. The fix is selected.x and selected.y; fixing it
-// means changing this test to expect /castle/x/y/id and a centred map.
-test('known bug: going to a castle\'s coordinates puts undefined in the URL', async ({ page }) => {
-  allowPageErrors(page, /Match error: Expected Integer, got \{"\$InfNaN":0\}/);
+// Selecting a hex that has a castle or village on it switches to the
+// building (game/rightPanels/client/rp_info_hex.js). Until Dec 2026 it used
+// the autorun's this (the Computation) for the coordinates, so the URL got
+// /castle/undefined/undefined/id and a reload left the castle off screen.
+test('going to a castle\'s coordinates selects it, with its coordinates in the URL', async ({ page }) => {
   const w = server("dTest.e2e.world(['finder', 'target'])");
   const far = w.players.target.castle;
   const theirs = page.locator(`.castle[data-id="${far._id}"]`);
@@ -103,19 +99,14 @@ test('known bug: going to a castle\'s coordinates puts undefined in the URL', as
   await page.fill('#move_grid_y', String(far.y));
   await page.click('#move_grid_goto_button');
 
-  // the castle is selected and centred, but its URL has no coordinates
-  await expect(page).toHaveURL(new RegExp(`/game/${w.gameId}/castle/undefined/undefined/${far._id}$`));
+  // the castle is selected and centred, with its coordinates in the URL
+  await expect(page).toHaveURL(new RegExp(`/game/${w.gameId}/castle/${far.x}/${far.y}/${far._id}$`));
   await expect(page.locator('#rp_info_castle')).toContainText(far.name);
   await expectCentred(page, theirs);
-  expect(await page.evaluate(() => Session.get('selected'))).toEqual({ type: 'castle', x: NaN, y: NaN, id: far._id });
+  expect(await page.evaluate(() => Session.get('selected'))).toEqual({ type: 'castle', x: far.x, y: far.y, id: far._id });
 
-  // so after a reload the map can't centre on it
+  // and after a reload the map centres on it again, once it has drawn
   await page.reload();
   await expect(page.locator('#rp_info_castle')).toContainText(far.name);
-  await page.waitForTimeout(2000);
-  const at = await theirs.boundingBox();
-  const svg = await page.locator('#svg_container').boundingBox();
-  const size = await page.evaluate(() => Session.get('canvas_size'));
-  const offCentre = Math.hypot(at.x + at.width / 2 - (svg.x + size.width / 2), at.y + at.height / 2 - (svg.y + size.height / 2));
-  expect(offCentre).toBeGreaterThan(at.width);
+  await expect(async () => expectCentred(page, theirs)).toPass({ timeout: 15000 });
 });
