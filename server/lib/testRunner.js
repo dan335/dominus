@@ -223,12 +223,16 @@ if (Meteor.isServer) {
     if (Meteor.isProduction) throw new Meteor.Error('not-allowed', 'never run the tests against production');
   };
 
-  // Under meteor shell, code runs inside the REPL's domain, and the domain
-  // stays entered for the whole event loop while the call waits. Node refuses
+  // Under meteor shell, code runs inside the REPL's context. Node refuses
   // uncaughtException listeners there (meteor shell then hangs), and the REPL
   // ends the shell call on the first uncaught exception from a timer the code
-  // started. So the run leaves the domain until fn's promise settles: promises
-  // and timers made meanwhile belong to no domain.
+  // started. Up to Node 24 that context was a domain, which stays entered for
+  // the whole event loop while the call waits, so the run leaves the domain
+  // until fn's promise settles. Node 26 keeps it in an AsyncLocalStorage
+  // instead, so fn also runs in the async context captured when this file
+  // loaded at startup, outside any REPL: promises and timers made meanwhile
+  // belong to neither.
+  var startupContext = Npm.require('async_hooks').AsyncLocalStorage.snapshot();
   dTest.outsideDomain = async function(fn) {
     var domains = [];
     while (process.domain && domains.length < 10) {
@@ -236,7 +240,7 @@ if (Meteor.isServer) {
       process.domain.exit();
     }
     try {
-      return await fn();
+      return await startupContext(fn);
     } finally {
       domains.reverse().forEach(function(domain) { domain.enter(); });
     }

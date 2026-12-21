@@ -1,5 +1,5 @@
-# Meteor 3.5.7 runs on Node 24.24.0 (meteor node --version)
-FROM node:24.24.0-bookworm
+# Meteor 3.6.4 runs on Node 26.15.1 (meteor node --version)
+FROM node:26.15.1-bookworm
 LABEL maintainer="Daniel Phillips (http://danp.us)"
 
 # timezone
