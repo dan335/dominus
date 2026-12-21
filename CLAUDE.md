@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Dominus is a multiplayer browser-based social strategy game built with **Meteor.js** (Meteor 3.5.7 on Node 24). Players conquer castles, form feudal hierarchies (king/lord/vassal), and compete to dominate the map. Army movement and resource gathering are time-based (asynchronous gameplay).
+Dominus is a multiplayer browser-based social strategy game built with **Meteor.js** (Meteor 3.6.4 on Node 26). Players conquer castles, form feudal hierarchies (king/lord/vassal), and compete to dominate the map. Army movement and resource gathering are time-based (asynchronous gameplay).
 
 ## Development Commands
 
@@ -124,7 +124,7 @@ Uses Bull 4 (Redis-backed queue) with 40+ job types for async game mechanics: ar
 The app runs on Meteor 3, which has no fibers: the server's collection, cursor and accounts calls are async. The code moved there from Meteor 2.16 one domain per PR; see `/mnt/project-files/reports/meteor-upgrade-plan.md`.
 
 - **The sync API on the server.** `findOne`, `insert`, `update` and `remove` throw on the server. A cursor's `fetch`, `forEach` and `map` don't throw: they quietly return a promise. `server/lib/syncCursorGuard.js` logs each of those calls from the app's own code once, and a test run that makes one fails. Use `findOneAsync`, `fetchAsync`, `forEachAsync` and the rest. `Accounts.createUser`, `Accounts.findUserByUsername`/`findUserByEmail`, `Accounts.sendVerificationEmail` and `Accounts._insertLoginToken` return promises on the server too.
-- **Unhandled rejections.** Node 24 ends the process on a rejection nobody handles, and Meteor adds no listener. `server/lib/unhandledRejections.js` logs them instead, and a test run fails on one.
+- **Unhandled rejections.** Node (24 and later) ends the process on a rejection nobody handles, and Meteor adds no listener. `server/lib/unhandledRejections.js` logs them instead, and a test run fails on one.
 - **Argument checks.** Since Meteor 3.5.7, `audit-argument-checks` waits for an async handler, so a `check()` after an `await` counts and a failed check is a 400. Still `check()` every argument before the first `await`, so nothing acts on an unchecked argument: the missing-await check's `late-check` rule flags a `check()` after an `await`.
 
 - **The missing-await check.** `node tests/async/check-await.js` must report no findings. `tests/run-server-tests.sh` runs it, and `tests/async/README.md` explains it.
@@ -149,7 +149,7 @@ The app runs on Meteor 3, which has no fibers: the server's collection, cursor a
 
 ### Tech Stack
 
-- **Framework**: Meteor.js 3.5.7 (Node 24) with Blaze templating
+- **Framework**: Meteor.js 3.6.4 (Node 26) with Blaze templating
 - **Database**: MongoDB (via Meteor's mongo package)
 - **Queue**: Redis + Bull
 - **CSS**: LESS + Bootstrap 3 (built once into `lib/client/bootstrap/bootstrap-settings.generated.*` by `packages/bootstrap/build-static.js`; run it again after changing the bootstrap settings or variables)
